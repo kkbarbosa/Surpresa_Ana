@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Para Você 💕</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     CANVAS DE PARTÍCULAS (sempre visível)
+═══════════════════════════════════════════ -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- ═══════════════════════════════════════════
+     PLAYER DE MÚSICA (flutuante, expansível)
+═══════════════════════════════════════════ -->
+<div id="music-player" class="music-player">
+  <!-- Botão de toggle -->
+  <button id="music-toggle" class="music-toggle" title="Música" aria-label="Música">♪</button>
+
+  <!-- Painel expandido -->
+  <div class="music-panel" id="music-panel">
+    <div class="music-panel-header">
+      <span id="music-title" class="music-title">♫ Brent Faiyaz — Butterflies</span>
+    </div>
+
+    <!-- Play / Pause -->
+    <button id="music-play-btn" class="music-play-btn" aria-label="Play/Pause">▶</button>
+
+    <!-- Barra de progresso -->
+    <div class="music-progress-wrap">
+      <span id="music-current" class="music-time">0:00</span>
+      <input type="range" id="music-seek" class="music-seek" min="0" max="100" value="0" step="0.1">
+      <span id="music-duration" class="music-time">0:00</span>
+    </div>
+
+    <!-- Volume -->
+    <div class="music-volume-wrap">
+      <span class="music-vol-icon">🔈</span>
+      <input type="range" id="music-volume" class="music-volume" min="0" max="1" value="0.5" step="0.01">
+      <span class="music-vol-icon">🔊</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CONTADOR DE CORAÇÕES ESCONDIDOS
+═══════════════════════════════════════════ -->
+<div id="heart-counter" class="heart-counter" title="Corações encontrados">
+  <span id="hearts-found">0</span>/5 ♥
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PÁGINA 1 — TELA INICIAL
+═══════════════════════════════════════════ -->
+<section class="page active" id="page1">
+
+  <div id="main-heart" class="main-heart" title="Clique em mim...">
+    <span class="heart-glyph">♥</span>
+    <span class="click-hint">clique em mim...</span>
+    <span id="click-counter" class="click-counter"></span>
+  </div>
+
+  <h1 class="intro-title fade-in">Tem uma surpresa<br>para você...</h1>
+  <p class="intro-sub fade-in delay-1">Abra com calma. Com carinho. Com amor.</p>
+  <button class="btn-start fade-in delay-2" onclick="goTo('page2')">Abrir ♥</button>
+
+  <span class="hidden-heart" data-id="1" style="top:10%;left:8%" title="Um coração escondido!">♡</span>
+  <span class="hidden-heart" data-id="2" style="top:75%;right:5%" title="Um coração escondido!">♡</span>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     PÁGINA 2 — CORAÇÃO DE PALAVRAS
+═══════════════════════════════════════════ -->
+<section class="page" id="page2">
+  <button class="btn-back" onclick="goTo('page1')" aria-label="Voltar">← Voltar</button>
+  <h2 class="page-title">Tudo que eu sinto por você</h2>
+  <canvas id="heart-canvas"></canvas>
+  <button class="btn-next" onclick="goTo('page3')">Ver nossas fotos →</button>
+
+  <span class="hidden-heart" data-id="3" style="bottom:8%;left:5%" title="Um coração escondido!">♡</span>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     PÁGINA 3 — GALERIA POLAROID
+═══════════════════════════════════════════ -->
+<section class="page" id="page3">
+  <button class="btn-back" onclick="goTo('page2')" aria-label="Voltar">← Voltar</button>
+  <h2 class="page-title">Nossa história em fotos</h2>
+
+  <div class="polaroid-gallery" id="gallery"></div>
+
+  <button class="btn-next" onclick="goTo('page4')">Nosso tempo juntos →</button>
+
+  <span class="hidden-heart" data-id="4" style="top:5%;right:3%" title="Um coração escondido!">♡</span>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     PÁGINA 4 — CONTADOR DO RELACIONAMENTO
+═══════════════════════════════════════════ -->
+<section class="page" id="page4">
+  <button class="btn-back" onclick="goTo('page3')" aria-label="Voltar">← Voltar</button>
+  <h2 class="page-title">Nosso tempo juntos ⏱</h2>
+
+  <div class="counter-grid">
+    <div class="counter-card">
+      <span id="cnt-years"  class="counter-num">0</span>
+      <span class="counter-label">anos</span>
+    </div>
+    <div class="counter-card">
+      <span id="cnt-months" class="counter-num">0</span>
+      <span class="counter-label">meses</span>
+    </div>
+    <div class="counter-card">
+      <span id="cnt-days"   class="counter-num">0</span>
+      <span class="counter-label">dias</span>
+    </div>
+    <div class="counter-card">
+      <span id="cnt-hours"  class="counter-num">0</span>
+      <span class="counter-label">horas</span>
+    </div>
+    <div class="counter-card">
+      <span id="cnt-mins"   class="counter-num">0</span>
+      <span class="counter-label">minutos</span>
+    </div>
+    <div class="counter-card">
+      <span id="cnt-secs"   class="counter-num">0</span>
+      <span class="counter-label">segundos</span>
+    </div>
+  </div>
+
+  <p class="counter-sub">… de amor, cumplicidade e alegria ♥</p>
+  <button class="btn-next" onclick="goTo('page5')">Livro de Memórias →</button>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     PÁGINA 5 — LIVRO DE MEMÓRIAS
+═══════════════════════════════════════════ -->
+<section class="page" id="page5">
+  <button class="btn-back" onclick="goTo('page4')" aria-label="Voltar">← Voltar</button>
+  <h2 class="page-title">Livro de Memórias</h2>
+
+  <div class="book-wrap">
+    <div class="book" id="book">
+      <!-- Capa -->
+      <div class="book-page active-page" id="book-cover">
+        <div class="cover-inner">
+          <span class="cover-icon">♥</span>
+          <h3>Nossa História</h3>
+          <p>Cada página,<br>um momento especial</p>
+        </div>
+      </div>
+      <!-- Páginas geradas pelo JS -->
+    </div>
+  </div>
+
+  <div class="book-controls">
+    <button class="btn-book" id="btn-prev-page" onclick="prevPage()" disabled>‹ Anterior</button>
+    <span id="page-indicator" class="page-indicator">Capa</span>
+    <button class="btn-book" id="btn-next-page" onclick="nextPage()">Próxima ›</button>
+  </div>
+
+  <button class="btn-next" onclick="goTo('page6')" style="margin-top:1rem">Cofre do Amor →</button>
+
+  <span class="hidden-heart" data-id="5" style="top:5%;left:3%" title="Um coração escondido!">♡</span>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     PÁGINA 6 — COFRE DO AMOR
+═══════════════════════════════════════════ -->
+<section class="page" id="page6">
+  <button class="btn-back" onclick="goTo('page5')" aria-label="Voltar">← Voltar</button>
+  <h2 class="page-title">Cofre do Amor</h2>
+  <p class="vault-desc">Existe uma surpresa especial escondida aqui.<br>Você sabe o que dizer para abrir?</p>
+
+  <div class="vault-box">
+    <div class="vault-lock" id="vault-lock">🔒</div>
+    <input type="password" id="vault-input" class="vault-input"
+           placeholder="Digite a senha secreta..."
+           maxlength="20" autocomplete="off"
+           onkeydown="if(event.key==='Enter') checkVault()">
+    <button class="btn-vault" onclick="checkVault()">Abrir ♥</button>
+    <p id="vault-msg" class="vault-msg"></p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     PÁGINA SECRETA
+═══════════════════════════════════════════ -->
+<section class="page" id="page-secret">
+  <div class="secret-bg"></div>
+  <div class="secret-content">
+    <span class="secret-icon">✨</span>
+    <h2 class="secret-title">Você descobriu o segredo</h2>
+    <p class="secret-msg">
+      Desde o primeiro dia que te vi, soube que você seria especial.<br>
+      Cada momento ao seu lado é um presente que guardo no coração.<br><br>
+      <strong>Te amo de um jeito que as palavras nunca vão conseguir explicar direito.</strong><br><br>
+      Feliz Dia dos Namorados, meu amor. Para sempre, Arthur ♥
+    </p>
+
+    <div class="video-wrap">
+      <video src="video/Te amo.mp4" controls width="100%" style="border-radius:12px;"></video>
+    </div>
+
+    <button class="btn-next" onclick="goTo('page1')" style="margin-top:2rem">Recomeçar ♥</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     MODAL — CARTA SECRETA
+═══════════════════════════════════════════ -->
+<div id="modal-carta" class="modal" role="dialog" aria-modal="true" aria-label="Carta secreta">
+  <div class="modal-overlay" onclick="closeModal('modal-carta')"></div>
+  <div class="modal-box carta-box">
+    <button class="modal-close" onclick="closeModal('modal-carta')" aria-label="Fechar">✕</button>
+    <div class="carta-header">
+      <span class="carta-icon">💌</span>
+      <h3>Uma carta só para você</h3>
+    </div>
+    <div class="carta-body">
+      <p>
+        Amor,<br><br>
+        Às vezes as palavras mais importantes são as que ficam no coração,
+        esperando o momento certo para aparecer.<br><br>
+        Você achou este segredo porque prestou atenção — assim como
+        você sempre presta atenção em mim, nos detalhes, nas coisas pequenas
+        que fazem tudo mais bonito.<br><br>
+        Obrigado por ser meu lar.<br><br>
+        Com todo meu amor,<br>
+        <em>Arthur ♥</em>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL — CONQUISTA
+═══════════════════════════════════════════ -->
+<div id="modal-conquista" class="modal" role="dialog" aria-modal="true" aria-label="Conquista">
+  <div class="modal-overlay" onclick="closeModal('modal-conquista')"></div>
+  <div class="modal-box conquista-box">
+    <button class="modal-close" onclick="closeModal('modal-conquista')" aria-label="Fechar">✕</button>
+    <div class="confetti-burst" id="confetti-burst"></div>
+    <span class="conquista-icon">🏆</span>
+    <h3 class="conquista-title">Você encontrou todos os corações!</h3>
+    <p class="conquista-msg">
+      Assim como você achou cada coraçãozinho escondido,<br>
+      você encontrou o caminho para o meu coração.<br><br>
+      <strong>A página secreta foi desbloqueada! ✨</strong>
+    </p>
+    <button class="btn-start" onclick="closeModal('modal-conquista'); unlockSecret()">
+      Ver surpresa ✨
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL — FOTO AMPLIADA
+═══════════════════════════════════════════ -->
+<div id="modal-foto" class="modal" role="dialog" aria-modal="true" aria-label="Foto">
+  <div class="modal-overlay" onclick="closeModal('modal-foto')"></div>
+  <div class="modal-box foto-box">
+    <button class="modal-close" onclick="closeModal('modal-foto')" aria-label="Fechar">✕</button>
+    <img id="modal-foto-img" src="" alt="Foto ampliada">
+    <p id="modal-foto-caption" class="modal-caption"></p>
+    <p id="modal-foto-memory"  class="modal-memory"></p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     EASTER EGG — "amor" no teclado
+═══════════════════════════════════════════ -->
+<div id="easter-egg" class="easter-egg">
+  <span class="easter-icon">🌹</span>
+  <p>Você digitou o segredo...<br><em>"amor"</em> 💕</p>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HOVER SECRET
+═══════════════════════════════════════════ -->
+<div id="hover-secret" class="hover-secret" title="Você me achou!">
+  ✦ Este lugar guarda um segredo: você é a melhor coisa que já me aconteceu. ✦
+</div>
+
+<!-- ═══════════════════════════════════════════
+     NOTIFICAÇÃO DE CORAÇÃO
+═══════════════════════════════════════════ -->
+<div id="heart-notif" class="heart-notif">♥ Coração encontrado!</div>
+
+<script src="js/script.js"></script>
+</body>
+</html>
